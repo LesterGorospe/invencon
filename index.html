@@ -1,1 +1,1392 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confianza Construction Materials Inventory System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link class="no-print" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <style>
+        .ts-control { border-radius: 0.25rem !important; padding: 0.5rem !important; }
+        .group-header-row { background-color: #e2e8f0 !important; font-weight: bold; }
+        .sub-item-row td:nth-child(2) { padding-left: 2rem !important; font-style: italic; color: #475569; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="fixed inset-0 flex items-center justify-center bg-[#cbd5e1] z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+            <div class="text-center mb-6">
+                <img src="prof.jpg" alt="Confianza Construction Logo" class="mx-auto h-24 w-auto object-contain mb-3" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
+                <h2 class="text-2xl font-bold text-gray-800 tracking-tight">Confianza Construction</h2>
+                <p class="text-gray-500 text-sm">Managing construction materials & Tools</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="loginEmail" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-gray-700" placeholder="example@gmail.com">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#d4af37] text-gray-700" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full bg-[#d4af37] hover:bg-[#aa8c2c] text-white font-bold py-2.5 px-4 rounded-lg transition duration-200">
+                    Log In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN SYSTEM -->
+    <div id="mainSystem" class="hidden min-h-screen flex flex-col">
+        <header class="bg-slate-800 text-white px-6 py-3 flex justify-between items-center shadow-md no-print">
+            <div class="flex items-center space-x-3">
+                <img src="prof.jpg" alt="Confianza Logo" class="h-9 w-auto bg-white rounded p-0.5" onerror="this.src='https://via.placeholder.com/40?text=C'">
+                <span class="text-lg font-bold tracking-wider">CONFIANZA INVENTORY SYSTEM</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm bg-slate-700 px-3 py-1 rounded-full text-slate-300"><i class="fa-solid fa-user mr-1"></i> Admin</span>
+                <button onclick="handleLogout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Log Out
+                </button>
+            </div>
+        </header>
+
+        <div class="flex flex-1">
+            <!-- SIDEBAR NAVIGATION -->
+            <nav class="w-64 bg-slate-900 text-slate-300 p-4 space-y-2 no-print">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full text-left px-4 py-2.5 rounded transition hover:bg-slate-800">
+                    <i class="fa-solid fa-chart-pie mr-2"></i> Dashboard
+                </button>
+                <button onclick="switchView('materialMaster')" id="nav-materialMaster" class="w-full text-left px-4 py-2.5 rounded transition hover:bg-slate-800">
+                    <i class="fa-solid fa-layer-group mr-2"></i> List of Materials
+                </button>
+                <button onclick="switchView('toolMaster')" id="nav-toolMaster" class="w-full text-left px-4 py-2.5 rounded transition hover:bg-slate-800">
+                    <i class="fa-solid fa-screwdriver-wrench mr-2"></i> List of Tools
+                </button>
+                <button onclick="switchView('listOfStocks')" id="nav-listOfStocks" class="w-full text-left px-4 py-2.5 rounded transition hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-boxes-stacked mr-2"></i> List of Stocks (IN)
+                </button>
+                <button onclick="switchView('releasedStocks')" id="nav-releasedStocks" class="w-full text-left px-4 py-2.5 rounded transition hover:bg-slate-800">
+                    <i class="fa-solid fa-truck-ramp-box mr-2"></i> Released Stocks (OUT)
+                </button>
+                <button onclick="switchView('complianceAlert')" id="nav-complianceAlert" class="w-full text-left px-4 py-2.5 rounded transition bg-amber-500 text-slate-900 font-semibold">
+                    <i class="fa-solid fa-triangle-exclamation mr-2"></i> Compliance & Alerts (BAL)
+                </button>
+            </nav>
+
+            <!-- MAIN CONTENT AREA -->
+            <main class="flex-1 p-6 overflow-y-auto">
+
+                <!-- DASHBOARD VIEW -->
+                <div id="view-dashboard" class="hidden space-y-6">
+                    <h2 class="text-2xl font-bold text-gray-800">System Dashboard</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
+                            <div class="text-gray-500 text-sm font-medium">Total Registered Items</div>
+                            <div id="card-totalItems" class="text-2xl font-bold text-gray-800">0</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+                            <div class="text-gray-500 text-sm font-medium">Total IN Stocks</div>
+                            <div id="card-totalIn" class="text-2xl font-bold text-gray-800">0</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-orange-500">
+                            <div class="text-gray-500 text-sm font-medium">Total Released (OUT)</div>
+                            <div id="card-totalOut" class="text-2xl font-bold text-gray-800">0</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-teal-500">
+                            <div class="text-gray-500 text-sm font-medium">Balance Stocks</div>
+                            <div id="card-totalBalance" class="text-2xl font-bold text-gray-800">0</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-red-500">
+                            <div class="text-gray-500 text-sm font-medium">Low Stocks Alert</div>
+                            <div id="card-lowStocks" class="text-2xl font-bold text-red-600">0</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-md font-bold text-gray-700 mb-3 border-b pb-2 text-green-600"><i class="fa-solid fa-plus-circle mr-1"></i> Recent Added Materials/Tools (IN)</h3>
+                            <ul id="recent-in-list" class="divide-y text-sm text-gray-600"></ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-md font-bold text-gray-700 mb-3 border-b pb-2 text-orange-600"><i class="fa-solid fa-minus-circle mr-1"></i> Recent Released Materials/Tools (OUT)</h3>
+                            <ul id="recent-out-list" class="divide-y text-sm text-gray-600"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MATERIAL MASTER VIEW -->
+                <div id="view-materialMaster" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">List of Materials (Master List)</h2>
+                        <button onclick="openModal('addMasterMaterialModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow text-sm font-bold">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Material to Register
+                        </button>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow">
+                        <div class="w-1/3 relative">
+                            <input type="text" id="searchMaterialMaster" oninput="renderMaterialMaster()" class="w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm" placeholder="Search registered materials...">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b text-gray-700 text-sm font-semibold uppercase tracking-wider">
+                                    <th class="p-4">Material Name</th>
+                                    <th class="p-4">Default Unit</th>
+                                    <th class="p-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="master-material-table-body" class="text-gray-600 text-sm divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TOOL MASTER VIEW -->
+                <div id="view-toolMaster" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">List of Tools (Master List)</h2>
+                        <button onclick="openModal('addMasterToolModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow text-sm font-bold">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Tool to Register
+                        </button>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow">
+                        <div class="w-1/3 relative">
+                            <input type="text" id="searchToolMaster" oninput="renderToolMaster()" class="w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm" placeholder="Search registered tools...">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b text-gray-700 text-sm font-semibold uppercase tracking-wider">
+                                    <th class="p-4">Tool Name</th>
+                                    <th class="p-4">Brand Name</th>
+                                    <th class="p-4">Default Unit</th>
+                                    <th class="p-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="master-tool-table-body" class="text-gray-600 text-sm divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- STOCKS IN VIEW -->
+                <div id="view-listOfStocks" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">List of Stocks (IN Entries)</h2>
+                        <button onclick="openAddStockModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow text-sm font-bold">
+                            <i class="fa-solid fa-plus mr-1"></i> Add New Stock
+                        </button>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow flex items-center justify-between">
+                        <div class="w-1/3 relative">
+                            <input type="text" id="searchIn" oninput="renderListOfStocks()" class="w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm" placeholder="Search materials or tools...">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[800px]">
+                            <thead>
+                                <tr class="bg-slate-100 border-b text-gray-700 text-sm font-semibold uppercase tracking-wider">
+                                    <th class="p-4">Date Added</th>
+                                    <th class="p-4">Name of Materials / Tools</th>
+                                    <th class="p-4">Brand Name</th>
+                                    <th class="p-4">Unit</th>
+                                    <th class="p-4">Quantity Status (Remaining)</th>
+                                    <th class="p-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="in-stock-table-body" class="text-gray-600 text-sm divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- STOCKS OUT VIEW -->
+                <div id="view-releasedStocks" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Released Stocks (OUT Entries)</h2>
+                        <button onclick="openReleaseModal()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded shadow text-sm font-bold">
+                            <i class="fa-solid fa-minus mr-1"></i> Release/Deduct Stock
+                        </button>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow flex items-center justify-between">
+                        <div class="w-1/3 relative">
+                            <input type="text" id="searchOut" oninput="renderReleasedStocks()" class="w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm" placeholder="Search by Item or Employee...">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[900px]">
+                            <thead>
+                                <tr class="bg-slate-100 border-b text-gray-700 text-sm font-semibold uppercase tracking-wider">
+                                    <th class="p-4">Date Released</th>
+                                    <th class="p-4">Name of Materials / Tools</th>
+                                    <th class="p-4">Name of Employee</th>
+                                    <th class="p-4">Project Site</th>
+                                    <th class="p-4">Unit</th>
+                                    <th class="p-4">Quantity Out</th>
+                                    <th class="p-4 text-center no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="out-stock-table-body" class="text-gray-600 text-sm divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- COMPLIANCE & BALANCE VIEW -->
+                <div id="view-complianceAlert" class="space-y-4">
+                    <div class="flex justify-between items-center no-print">
+                        <h2 class="text-2xl font-bold text-gray-800">Compliance Alert & Stock Monitoring (Balance)</h2>
+                        <button onclick="printReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded shadow text-sm font-bold transition">
+                            <i class="fa-solid fa-print mr-1.5"></i> Print / Export Report
+                        </button>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-center no-print">
+                        <div class="flex-1 min-w-[200px] relative">
+                            <input type="text" id="searchBal" oninput="renderComplianceAlert()" class="w-full pl-9 pr-3 py-1.5 border rounded-lg text-sm" placeholder="Search name...">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm text-gray-600 font-medium">Filter Category:</label>
+                            <select id="filterCategory" onchange="renderComplianceAlert()" class="border text-sm rounded px-3 py-1.5 focus:ring-2 focus:ring-blue-500 bg-white">
+                                <option value="ALL">All Items (Materials & Tools)</option>
+                                <option value="MATERIALS">Materials Only</option>
+                                <option value="TOOLS">Tools Only</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm text-gray-600 font-medium">Filter Report Date:</label>
+                            <input type="date" id="filterDate" onchange="renderComplianceAlert()" class="border text-sm rounded px-3 py-1.5 focus:ring-2 focus:ring-blue-500">
+                            <button onclick="clearDateFilter()" class="text-xs text-red-500 underline font-semibold">Clear Date</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow overflow-x-auto p-6" id="printableArea">
+                        <div class="text-center pb-4 mb-6 border-b-2 border-slate-800 hidden print-header">
+                            <h1 class="text-2xl font-bold text-slate-900 tracking-wide">CONFIANZA CONSTRUCTION DESIGN & BUILD</h1>
+                            <p class="text-sm text-gray-600 font-medium uppercase mt-0.5" id="printReportSubHeader">Inventory Stock Monitoring Report</p>
+                            <p id="printReportDateStamp" class="text-xs text-slate-500 font-mono mt-2"></p>
+                        </div>
+                        <table class="w-full text-left border-collapse min-w-[800px]" id="complianceTable">
+                            <thead>
+                                <tr class="bg-slate-100 border-b-2 border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider">
+                                    <th class="p-4 table-border">Date Checked</th>
+                                    <th class="p-4 table-border">Item Name</th>
+                                    <th class="p-4 table-border">Unit</th>
+                                    <th class="p-4 text-green-600 table-border">Total IN</th>
+                                    <th class="p-4 text-orange-600 table-border">Total OUT</th>
+                                    <th class="p-4 text-blue-700 font-bold table-border">Available BALANCE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compliance-table-body" class="text-slate-700 text-sm divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add Material Modal -->
+    <div id="addMasterMaterialModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-layer-group text-blue-600 mr-1"></i> Register New Material</h3>
+            <form id="addMasterMaterialForm" onsubmit="saveMasterMaterial(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Material Name</label>
+                    <input type="text" id="masterMaterialName" required class="w-full border rounded p-2 mt-1" placeholder="e.g., Portland Cement, Blind Rivet, Masking Tape">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Default Unit</label>
+                    <input type="text" id="masterMaterialUnit" required class="w-full border rounded p-2 mt-1" placeholder="e.g., bags, Box, Pcs">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('addMasterMaterialModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Register Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Material Modal -->
+    <div id="editMasterMaterialModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-pen text-blue-600 mr-1"></i> Edit Registered Material</h3>
+            <form id="editMasterMaterialForm" onsubmit="updateMasterMaterial(event)" class="space-y-4">
+                <input type="hidden" id="editMasterMaterialIndex">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Material Name</label>
+                    <input type="text" id="editMasterMaterialName" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Default Unit</label>
+                    <input type="text" id="editMasterMaterialUnit" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('editMasterMaterialModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Update Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Tool Modal -->
+    <div id="addMasterToolModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-screwdriver-wrench text-blue-600 mr-1"></i> Register New Tool</h3>
+            <form id="addMasterToolForm" onsubmit="saveMasterTool(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tool Name</label>
+                    <input type="text" id="masterToolName" required class="w-full border rounded p-2 mt-1" placeholder="e.g., Drill Bit, Diamond Disc, Cordless Drill">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Brand Name</label>
+                    <input type="text" id="masterToolBrand" class="w-full border rounded p-2 mt-1" placeholder="e.g., Bosch, Makita, Lotus (Optional)">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Default Unit</label>
+                    <input type="text" id="masterToolUnit" required class="w-full border rounded p-2 mt-1" placeholder="e.g., Box, Pcs, unit">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('addMasterToolModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Register Tool</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Tool Modal -->
+    <div id="editMasterToolModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-pen text-blue-600 mr-1"></i> Edit Registered Tool</h3>
+            <form id="editMasterToolForm" onsubmit="updateMasterTool(event)" class="space-y-4">
+                <input type="hidden" id="editMasterToolIndex">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tool Name</label>
+                    <input type="text" id="editMasterToolName" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Brand Name</label>
+                    <input type="text" id="editMasterToolBrand" class="w-full border rounded p-2 mt-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Default Unit</label>
+                    <input type="text" id="editMasterToolUnit" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('editMasterToolModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Update Tool</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="addStockModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-box-open text-green-600 mr-1"></i> Add New Stock Entries (IN)</h3>
+            <form id="addStockForm" onsubmit="saveNewStock(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Select Material / Tool Name</label>
+                    <select id="inNameSelect" placeholder="Search registered materials or tools..." class="w-full"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Unit</label>
+                        <input type="text" id="inUnit" readonly required class="w-full border rounded p-2 mt-1 bg-gray-100 font-semibold text-gray-700">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Quantity</label>
+                        <input type="number" id="inQty" min="0" required class="w-full border rounded p-2 mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Date Received</label>
+                    <input type="date" id="inDate" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('addStockModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Save Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Stock Modal -->
+    <div id="editStockModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-pen text-blue-600 mr-1"></i> Edit Stock Entry</h3>
+            <form id="editStockForm" onsubmit="updateStock(event)" class="space-y-4">
+                <input type="hidden" id="editIndex">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item Name</label>
+                    <input type="text" id="editName" readonly class="w-full border rounded p-2 mt-1 bg-gray-100 font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Unit</label>
+                        <input type="text" id="editUnit" readonly class="w-full border rounded p-2 mt-1 bg-gray-100 font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Initial Quantity</label>
+                        <input type="number" id="editQty" min="0" required class="w-full border rounded p-2 mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" id="editDate" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('editStockModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Release Stock Modal -->
+    <div id="releaseStockModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-40">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fa-solid fa-truck-moving text-orange-500 mr-1"></i> Release Stock (OUT)</h3>
+            <form id="releaseStockForm" onsubmit="saveReleasedStock(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Select Available Item</label>
+                    <select id="outMaterialSelect" class="w-full"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Unit</label>
+                        <input type="text" id="outUnit" readonly class="w-full border rounded p-2 mt-1 bg-gray-100 font-semibold" placeholder="-">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Quantity to Deduct</label>
+                        <input type="number" id="outQty" min="1" required class="w-full border rounded p-2 mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Employee Name</label>
+                    <input type="text" id="outEmployee" required class="w-full border rounded p-2 mt-1" placeholder="Juan Dela Cruz">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Project Site</label>
+                    <input type="text" id="outSite" required class="w-full border rounded p-2 mt-1" placeholder="Building Alpha - Phase 2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Date Released</label>
+                    <input type="date" id="outDate" required class="w-full border rounded p-2 mt-1">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('releaseStockModal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancel</button>
+                    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded">Confirm Release</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Print Single Voucher Modal -->
+    <div id="printSingleModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50 no-print p-4">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-4xl border border-gray-100 text-slate-800 relative" id="singlePrintContent"></div>
+    </div>
+
+    <!-- PRINT STYLES -->
+    <style>
+        .print-header { display: none !important; }
+        @media print {
+            body * { visibility: hidden; }
+            @page { size: A4 portrait; margin: 0.6in 0.5in 0.6in 0.5in; }
+            body[data-print-mode="table"] #printableArea, body[data-print-mode="table"] #printableArea * { visibility: visible !important; }
+            body[data-print-mode="table"] #printableArea { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; margin: 0 !important; }
+            body[data-print-mode="table"] .print-header { display: block !important; }
+            body[data-print-mode="table"] #printSingleModal { display: none !important; }
+            body[data-print-mode="table"] table { width: 100% !important; border-collapse: collapse !important; margin-top: 10px; }
+            body[data-print-mode="table"] th, body[data-print-mode="table"] td { border: 1px solid #1e293b !important; padding: 10px 8px !important; text-align: left !important; }
+            body[data-print-mode="table"] th { background-color: #f1f5f9 !important; font-weight: bold !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            
+            body[data-print-mode="slip"] #printSingleModal, body[data-print-mode="slip"] #singlePrintContent, body[data-print-mode="slip"] #singlePrintContent * { visibility: visible !important; }
+            body[data-print-mode="slip"] #printSingleModal { position: absolute; left: 0; top: 0; width: 100%; background: white !important; display: block !important; box-shadow: none !important; }
+            body[data-print-mode="slip"] #singlePrintContent { width: 100% !important; max-width: 100% !important; padding: 10px 0 !important; margin: 0 !important; border: none !important; }
+            body[data-print-mode="slip"] .print-header { display: block !important; }
+            body[data-print-mode="slip"] table { width: 100% !important; border-collapse: collapse !important; margin-top: 40px; margin-bottom: 40px; }
+            body[data-print-mode="slip"] th, body[data-print-mode="slip"] td { border: 1px solid #000000 !important; padding: 16px 14px !important; text-align: left !important; color: black !important; font-size: 14px !important; }
+            body[data-print-mode="slip"] th { background-color: #f8fafc !important; font-weight: bold !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body[data-print-mode="slip"] .signature-section { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 20px !important; margin-top: 180px !important; padding-top: 20px !important; }
+            .no-print { display: none !important; }
+        }
+    </style>
+
+    <!-- SYSTEM SCRIPT -->
+    <script>
+        // PERMANENT STORAGE DATA RETRIEVAL
+        let registeredMaterials = JSON.parse(localStorage.getItem('registeredMaterials')) || [];
+        let registeredTools = JSON.parse(localStorage.getItem('registeredTools')) || [];
+        let inStocks = JSON.parse(localStorage.getItem('inStocks')) || [];
+        let outStocks = JSON.parse(localStorage.getItem('outStocks')) || [];
+
+        let tsInNameInstance = null;
+        let tsOutNameInstance = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('isLoggedIn') === 'true') {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainSystem').classList.remove('hidden');
+                initSystem();
+            }
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('loginEmail').value.trim();
+            const passwordInput = document.getElementById('loginPassword').value;
+
+            if (emailInput === "confianzaconstruction@gmail.com" && passwordInput === "admin") {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainSystem').classList.remove('hidden');
+                initSystem();
+            } else {
+                alert("Maling Email o Password!");
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('isLoggedIn');
+            document.getElementById('mainSystem').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        function switchView(viewName) {
+            const views = ['dashboard', 'materialMaster', 'toolMaster', 'listOfStocks', 'releasedStocks', 'complianceAlert'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                document.getElementById(`nav-${v}`).className = "w-full text-left px-4 py-2.5 rounded transition hover:bg-slate-800 text-slate-300";
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            document.getElementById(`nav-${viewName}`).className = "w-full text-left px-4 py-2.5 rounded transition bg-amber-500 text-slate-900 font-semibold";
+            
+            if(viewName === 'dashboard') updateDashboard();
+            if(viewName === 'materialMaster') renderMaterialMaster();
+            if(viewName === 'toolMaster') renderToolMaster();
+            if(viewName === 'listOfStocks') renderListOfStocks();
+            if(viewName === 'releasedStocks') renderReleasedStocks();
+            if(viewName === 'complianceAlert') renderComplianceAlert();
+        }
+
+        function initSystem() {
+            updateDashboard();
+            initTomSelectDropdowns();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('inDate').value = today;
+            document.getElementById('outDate').value = today;
+        }
+
+        function saveData() {
+            localStorage.setItem('inStocks', JSON.stringify(inStocks));
+            localStorage.setItem('outStocks', JSON.stringify(outStocks));
+            localStorage.setItem('registeredMaterials', JSON.stringify(registeredMaterials));
+            localStorage.setItem('registeredTools', JSON.stringify(registeredTools));
+            updateDropdownOptions();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function initTomSelectDropdowns() {
+            tsInNameInstance = new TomSelect('#inNameSelect', {
+                create: false,
+                sortField: { field: 'text', direction: 'asc' },
+                onChange: function(val) {
+                    const combined = [
+                        ...registeredMaterials, 
+                        ...registeredTools.map(t => {
+                            const cleanBrand = String(t.brand || '').replace(/"/g, '').trim();
+                            const cleanName = String(t.name || '').trim();
+                            const label = (cleanBrand && cleanBrand !== '"' && cleanBrand !== '-') ? `${cleanName} (${cleanBrand})` : cleanName;
+                            return { name: label, unit: t.unit };
+                        })
+                    ];
+                    const matched = combined.find(m => m.name === val);
+                    document.getElementById('inUnit').value = matched ? matched.unit : '';
+                }
+            });
+
+            tsOutNameInstance = new TomSelect('#outMaterialSelect', {
+                create: false,
+                sortField: { field: 'text', direction: 'asc' },
+                onChange: function(val) {
+                    const balances = calculateBalances();
+                    const itemKey = val.toLowerCase().trim();
+                    document.getElementById('outUnit').value = balances[itemKey] ? balances[itemKey].unit : '-';
+                }
+            });
+
+            updateDropdownOptions();
+        }
+
+        function updateDropdownOptions() {
+            if(!tsInNameInstance || !tsOutNameInstance) return;
+
+            tsInNameInstance.clearOptions();
+            
+            const combinedMaster = [
+                ...registeredMaterials.map(m => ({ 
+                    displayName: String(m.name || '').trim(), 
+                    rawName: String(m.name || '').trim() 
+                })),
+                ...registeredTools.map(t => {
+                    const cleanBrand = String(t.brand || '').replace(/"/g, '').trim();
+                    const cleanName = String(t.name || '').trim();
+                    const label = (cleanBrand && cleanBrand !== '"' && cleanBrand !== '-') ? `${cleanName} (${cleanBrand})` : cleanName;
+                    return { displayName: label, rawName: cleanName };
+                })
+            ];
+            
+            combinedMaster.sort((a, b) => a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' }));
+            
+            combinedMaster.forEach(m => {
+                if (m.displayName) {
+                    tsInNameInstance.addOption({ value: m.displayName, text: m.displayName });
+                }
+            });
+            tsInNameInstance.refreshOptions(false);
+
+            tsOutNameInstance.clearOptions();
+            const balances = calculateBalances();
+            const sortedBalanceKeys = Object.keys(balances).sort((a, b) => balances[a].name.localeCompare(balances[b].name, undefined, { sensitivity: 'base' }));
+            sortedBalanceKeys.forEach(k => {
+                if(balances[k].currentBalance > 0) {
+                    tsOutNameInstance.addOption({ 
+                        value: balances[k].name, 
+                        text: `${balances[k].name} (Avail: ${balances[k].currentBalance} ${balances[k].unit})` 
+                    });
+                }
+            });
+            tsOutNameInstance.refreshOptions(false);
+        }
+
+        function openAddStockModal() {
+            updateDropdownOptions();
+            tsInNameInstance.clear();
+            document.getElementById('inUnit').value = '';
+            openModal('addStockModal');
+        }
+
+        function openReleaseModal() {
+            updateDropdownOptions();
+            tsOutNameInstance.clear();
+            document.getElementById('outUnit').value = '-';
+            openModal('releaseStockModal');
+        }
+
+        function renderMaterialMaster() {
+            const search = document.getElementById('searchMaterialMaster').value.toLowerCase();
+            const tbody = document.getElementById('master-material-table-body');
+            tbody.innerHTML = '';
+
+            let hasRows = false;
+
+            const sortedMaterials = registeredMaterials.map((item, originalIndex) => ({ ...item, originalIndex }))
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+            sortedMaterials.forEach((item) => {
+                if(item.name.toLowerCase().includes(search)) {
+                    hasRows = true;
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-bold text-slate-800">${item.name}</td>
+                            <td class="p-4"><span class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded text-xs font-semibold">${item.unit}</span></td>
+                            <td class="p-4 text-center space-x-3">
+                                <button onclick="openEditMasterMaterialModal(${item.originalIndex})" class="text-blue-500 hover:text-blue-700 font-medium text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteMasterMaterial(${item.originalIndex})" class="text-red-500 hover:text-red-700 font-medium text-xs"><i class="fa-solid fa-trash"></i> Delete from Register</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+            if(!hasRows) {
+                tbody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-gray-400 italic font-medium">No registered materials yet. Click "Add Material to Register".</td></tr>`;
+            }
+        }
+
+        function saveMasterMaterial(e) {
+            e.preventDefault();
+            const name = document.getElementById('masterMaterialName').value.trim();
+            const unit = document.getElementById('masterMaterialUnit').value.trim();
+
+            if(registeredMaterials.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+                return alert("Nakalista na ang Material na ito sa system.");
+            }
+
+            registeredMaterials.push({ name, unit });
+            saveData();
+            closeModal('addMasterMaterialModal');
+            document.getElementById('addMasterMaterialForm').reset();
+            renderMaterialMaster();
+        }
+
+        function openEditMasterMaterialModal(index) {
+            const item = registeredMaterials[index];
+            document.getElementById('editMasterMaterialIndex').value = index;
+            document.getElementById('editMasterMaterialName').value = item.name;
+            document.getElementById('editMasterMaterialUnit').value = item.unit;
+            openModal('editMasterMaterialModal');
+        }
+
+        function updateMasterMaterial(e) {
+            e.preventDefault();
+            const index = document.getElementById('editMasterMaterialIndex').value;
+            const oldName = registeredMaterials[index].name;
+            const newName = document.getElementById('editMasterMaterialName').value.trim();
+            const newUnit = document.getElementById('editMasterMaterialUnit').value.trim();
+
+            const isDuplicate = registeredMaterials.some((m, idx) => 
+                m.name.toLowerCase() === newName.toLowerCase() && idx !== parseInt(index)
+            );
+            
+            if(isDuplicate) {
+                return alert("Nakalista na ang Material na ito sa system.");
+            }
+
+            inStocks.forEach(stock => {
+                if(stock.name.toLowerCase().trim() === oldName.toLowerCase().trim()) {
+                    stock.name = newName;
+                    stock.unit = newUnit;
+                }
+            });
+            outStocks.forEach(stock => {
+                if(stock.name.toLowerCase().trim() === oldName.toLowerCase().trim()) {
+                    stock.name = newName;
+                    stock.unit = newUnit;
+                }
+            });
+
+            registeredMaterials[index] = { name: newName, unit: newUnit };
+            saveData();
+            closeModal('editMasterMaterialModal');
+            renderMaterialMaster();
+            updateDashboard();
+        }
+
+        function deleteMasterMaterial(index) {
+            if(confirm(`Sigurado ka bang nais mong tanggalin ang "${registeredMaterials[index].name}" sa listahan?`)) {
+                registeredMaterials.splice(index, 1);
+                saveData();
+                renderMaterialMaster();
+            }
+        }
+
+        function renderToolMaster() {
+            const search = document.getElementById('searchToolMaster').value.toLowerCase();
+            const tbody = document.getElementById('master-tool-table-body');
+            tbody.innerHTML = '';
+
+            let hasRows = false;
+
+            const sortedTools = registeredTools.map((item, originalIndex) => ({ ...item, originalIndex }))
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+            sortedTools.forEach((item) => {
+                if(item.name.toLowerCase().includes(search) || (item.brand && item.brand.toLowerCase().includes(search))) {
+                    hasRows = true;
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-bold text-slate-800">${item.name}</td>
+                            <td class="p-4 text-gray-700">${item.brand || '-'}</td>
+                            <td class="p-4"><span class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded text-xs font-semibold">${item.unit}</span></td>
+                            <td class="p-4 text-center space-x-3">
+                                <button onclick="openEditMasterToolModal(${item.originalIndex})" class="text-blue-500 hover:text-blue-700 font-medium text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteMasterTool(${item.originalIndex})" class="text-red-500 hover:text-red-700 font-medium text-xs"><i class="fa-solid fa-trash"></i> Delete from Register</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+            if(!hasRows) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-gray-400 italic font-medium">No registered tools yet. Click "Add Tool to Register".</td></tr>`;
+            }
+        }
+
+        function saveMasterTool(e) {
+            e.preventDefault();
+            const name = document.getElementById('masterToolName').value.trim();
+            const brand = document.getElementById('masterToolBrand').value.trim();
+            const unit = document.getElementById('masterToolUnit').value.trim();
+
+            const isDuplicate = registeredTools.some(t => 
+                t.name.toLowerCase() === name.toLowerCase() && 
+                (t.brand || '').toLowerCase() === brand.toLowerCase()
+            );
+
+            if(isDuplicate) {
+                return alert("Nakalista na ang Tool at Brand combo na ito sa system.");
+            }
+
+            registeredTools.push({ name, brand, unit });
+            saveData();
+            closeModal('addMasterToolModal');
+            document.getElementById('addMasterToolForm').reset();
+            renderToolMaster();
+        }
+
+        function openEditMasterToolModal(index) {
+            const item = registeredTools[index];
+            document.getElementById('editMasterToolIndex').value = index;
+            document.getElementById('editMasterToolName').value = item.name;
+            document.getElementById('editMasterToolBrand').value = item.brand || '';
+            document.getElementById('editMasterToolUnit').value = item.unit;
+            openModal('editMasterToolModal');
+        }
+
+        function updateMasterTool(e) {
+            e.preventDefault();
+            const index = document.getElementById('editMasterToolIndex').value;
+            const oldName = registeredTools[index].name;
+            const newName = document.getElementById('editMasterToolName').value.trim();
+            const newBrand = document.getElementById('editMasterToolBrand').value.trim();
+            const newUnit = document.getElementById('editMasterToolUnit').value.trim();
+
+            const isDuplicate = registeredTools.some((t, idx) => 
+                t.name.toLowerCase() === newName.toLowerCase() && 
+                (t.brand || '').toLowerCase() === newBrand.toLowerCase() && 
+                idx !== parseInt(index)
+            );
+            
+            if(isDuplicate) {
+                return alert("Nakalista na ang Tool at Brand combo na ito sa system.");
+            }
+
+            inStocks.forEach(stock => {
+                if(stock.name.toLowerCase().trim() === oldName.toLowerCase().trim()) {
+                    stock.name = newName;
+                    stock.unit = newUnit;
+                }
+            });
+            outStocks.forEach(stock => {
+                if(stock.name.toLowerCase().trim() === oldName.toLowerCase().trim()) {
+                    stock.name = newName;
+                    stock.unit = newUnit;
+                }
+            });
+
+            registeredTools[index] = { name: newName, brand: newBrand, unit: newUnit };
+            saveData();
+            closeModal('editMasterToolModal');
+            renderToolMaster();
+            updateDashboard();
+        }
+
+        function deleteMasterTool(index) {
+            if(confirm(`Sigurado ka bang nais mong tanggalin ang "${registeredTools[index].name}" sa listahan?`)) {
+                registeredTools.splice(index, 1);
+                saveData();
+                renderToolMaster();
+            }
+        }
+
+        function calculateBalances() {
+            let balances = {};
+            inStocks.forEach(item => {
+                const key = item.name.toLowerCase().trim();
+                if(!balances[key]) {
+                    balances[key] = { name: item.name, unit: item.unit, inQty: 0, outQty: 0, currentBalance: 0, lastDate: item.date };
+                }
+                balances[key].inQty += parseInt(item.qty);
+                if(new Date(item.date) > new Date(balances[key].lastDate)) balances[key].lastDate = item.date;
+            });
+
+            outStocks.forEach(item => {
+                const key = item.name.toLowerCase().trim();
+                if(!balances[key]) {
+                    balances[key] = { name: item.name, unit: item.unit, inQty: 0, outQty: 0, currentBalance: 0, lastDate: item.date };
+                }
+                balances[key].outQty += parseInt(item.qty);
+                if(new Date(item.date) > new Date(balances[key].lastDate)) balances[key].lastDate = item.date;
+            });
+
+            for(let k in balances) {
+                balances[k].currentBalance = balances[k].inQty - balances[k].outQty;
+            }
+            return balances;
+        }
+
+        function updateDashboard() {
+            const balances = calculateBalances();
+            let totalIn = inStocks.reduce((acc, item) => acc + parseInt(item.qty), 0);
+            let totalOut = outStocks.reduce((acc, item) => acc + parseInt(item.qty), 0);
+            let totalBal = 0;
+            let lowStocksCount = 0;
+            let uniqueItems = Object.keys(balances).length;
+
+            for(let k in balances) {
+                totalBal += balances[k].currentBalance;
+                if(balances[k].currentBalance <= 5) lowStocksCount++;
+            }
+
+            document.getElementById('card-totalItems').innerText = uniqueItems;
+            document.getElementById('card-totalIn').innerText = totalIn;
+            document.getElementById('card-totalOut').innerText = totalOut;
+            document.getElementById('card-totalBalance').innerText = totalBal;
+            document.getElementById('card-lowStocks').innerText = lowStocksCount;
+
+            const recentIn = [...inStocks].reverse().slice(0, 4);
+            const recentOut = [...outStocks].reverse().slice(0, 4);
+
+            document.getElementById('recent-in-list').innerHTML = recentIn.map(i => 
+                `<li class="py-2 flex justify-between"><span><b>${i.name}</b> (${i.qty} ${i.unit})</span> <span class="text-xs text-gray-400">${i.date}</span></li>`
+            ).join('') || '<li class="py-2 text-gray-400 italic font-medium">No transactions yet</li>';
+
+            document.getElementById('recent-out-list').innerHTML = recentOut.map(o => 
+                `<li class="py-2 flex justify-between"><span><b>${o.name}</b> (-${o.qty} ${o.unit}) by ${o.employee}</span> <span class="text-xs text-gray-400">${o.date}</span></li>`
+            ).join('') || '<li class="py-2 text-gray-400 italic font-medium">No transactions yet</li>';
+        }
+
+        function renderListOfStocks() {
+            const search = document.getElementById('searchIn').value.toLowerCase();
+            const tbody = document.getElementById('in-stock-table-body');
+            tbody.innerHTML = '';
+
+            let hasRows = false;
+
+            const sortedInStocks = inStocks.map((item, originalIndex) => ({ ...item, originalIndex }))
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+            sortedInStocks.forEach((item) => {
+                if(item.name.toLowerCase().includes(search)) {
+                    hasRows = true;
+                    const itemKey = item.name.toLowerCase().trim();
+                    
+                    const matchedTool = registeredTools.find(t => {
+                        const cleanBrand = String(t.brand || '').replace(/"/g, '').trim();
+                        const fullNameWithBrand = (cleanBrand && cleanBrand !== '-') ? `${t.name} (${cleanBrand})`.toLowerCase().trim() : t.name.toLowerCase().trim();
+                        return fullNameWithBrand === itemKey || t.name.toLowerCase().trim() === itemKey;
+                    });
+                    const brandName = matchedTool ? (matchedTool.brand || '-') : '-';
+
+                    const totalReleasedOfThisItem = outStocks
+                        .filter(o => o.name.toLowerCase().trim() === itemKey)
+                        .reduce((sum, o) => sum + parseInt(o.qty), 0);
+
+                    let dynamicRemainingQty = parseInt(item.qty) - totalReleasedOfThisItem;
+                    let displayQtyString = dynamicRemainingQty;
+                    let qtyColorClass = 'text-green-600 font-semibold';
+
+                    if (dynamicRemainingQty <= 0) {
+                        displayQtyString = "0 (Out of Stock)";
+                        qtyColorClass = 'text-red-500 font-bold bg-red-50 px-2 py-0.5 rounded border border-red-200';
+                    }
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4">${item.date}</td>
+                            <td class="p-4 font-bold text-slate-800">${item.name}</td>
+                            <td class="p-4 text-gray-700">${brandName}</td>
+                            <td class="p-4"><span class="bg-gray-200 text-gray-700 px-2 py-0.5 rounded text-xs">${item.unit}</span></td>
+                            <td class="p-4"><span class="${qtyColorClass}">${displayQtyString}</span></td>
+                            <td class="p-4 text-center space-x-2">
+                                <button onclick="openEditModal(${item.originalIndex})" class="text-blue-500 hover:text-blue-700 font-medium text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteStockEntry(${item.originalIndex})" class="text-red-500 hover:text-red-700 font-medium text-xs"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if(!hasRows) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-400 italic font-medium">No stock entries registered. Click "Add New Stock".</td></tr>`;
+            }
+        }
+
+        function saveNewStock(e) {
+            e.preventDefault();
+            const selectedItemName = document.getElementById('inNameSelect').value;
+            if(!selectedItemName) return alert("Mangyaring pumili ng aytem mula sa listahan!");
+
+            const qtyValue = document.getElementById('inQty').value;
+            const parsedQty = qtyValue === "" ? 0 : parseInt(qtyValue);
+
+            inStocks.push({
+                date: document.getElementById('inDate').value,
+                name: selectedItemName,
+                unit: document.getElementById('inUnit').value,
+                qty: parsedQty
+            });
+            saveData();
+            closeModal('addStockModal');
+            document.getElementById('addStockForm').reset();
+            renderListOfStocks();
+        }
+
+        function openEditModal(index) {
+            const item = inStocks[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editName').value = item.name;
+            document.getElementById('editUnit').value = item.unit;
+            document.getElementById('editQty').value = item.qty;
+            document.getElementById('editDate').value = item.date;
+            openModal('editStockModal');
+        }
+
+        function updateStock(e) {
+            e.preventDefault();
+            const index = document.getElementById('editIndex').value;
+            const updatedDate = document.getElementById('editDate').value;
+
+            inStocks[index] = {
+                date: updatedDate,
+                name: document.getElementById('editName').value,
+                unit: document.getElementById('editUnit').value,
+                qty: parseInt(document.getElementById('editQty').value)
+            };
+            saveData();
+            closeModal('editStockModal');
+            renderListOfStocks();
+            updateDashboard();
+        }
+
+        function deleteStockEntry(index) {
+            const targetName = inStocks[index].name.toLowerCase().trim();
+            if(confirm(`Sigurado ka bang nais mong burahin ang entry na ito?`)) {
+                outStocks = outStocks.filter(item => item.name.toLowerCase().trim() !== targetName);
+                inStocks.splice(index, 1);
+                saveData();
+                renderListOfStocks();
+                updateDashboard();
+            }
+        }
+
+        function renderReleasedStocks() {
+            const search = document.getElementById('searchOut').value.toLowerCase();
+            const tbody = document.getElementById('out-stock-table-body');
+            tbody.innerHTML = '';
+
+            let hasRows = false;
+
+            const sortedOutStocks = outStocks.map((item, originalIndex) => ({ ...item, originalIndex }))
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+            sortedOutStocks.forEach((item) => {
+                if(item.name.toLowerCase().includes(search) || item.employee.toLowerCase().includes(search)) {
+                    hasRows = true;
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4">${item.date}</td>
+                            <td class="p-4 font-bold text-slate-800">${item.name}</td>
+                            <td class="p-4 text-gray-700">${item.employee}</td>
+                            <td class="p-4 text-gray-500">${item.site}</td>
+                            <td class="p-4"><span class="bg-gray-200 text-gray-700 px-2 py-0.5 rounded text-xs">${item.unit}</span></td>
+                            <td class="p-4 font-semibold text-orange-600">${item.qty}</td>
+                            <td class="p-4 text-center space-x-2 no-print flex items-center justify-center">
+                                <button onclick="viewSingleRelease(${item.originalIndex})" class="text-teal-600 hover:text-teal-800 font-semibold text-xs"><i class="fa-solid fa-eye"></i> View</button>
+                                <button onclick="printSingleRelease(${item.originalIndex})" class="text-blue-600 hover:text-blue-800 font-semibold text-xs"><i class="fa-solid fa-print"></i> Print</button>
+                                <button onclick="returnReleasedStock(${item.originalIndex})" class="text-green-600 hover:text-green-800 font-semibold text-xs"><i class="fa-solid fa-arrow-rotate-left"></i> Return</button>
+                                <button onclick="deleteReleasedStockEntry(${item.originalIndex})" class="text-red-500 hover:text-red-700 font-semibold text-xs"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if(!hasRows) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400 italic font-medium">No released stock entries.</td></tr>`;
+            }
+        }
+
+        function returnReleasedStock(index) {
+            const item = outStocks[index];
+            if (!item) return;
+
+            if (confirm(`Sigurado ka bang isasauli ni ${item.employee} ang ${item.qty} ${item.unit} ng "${item.name}"?\n\nIto ay awtomatikong mababawas sa OUT at madaragdag muli sa iyong Available Balance.`)) {
+                const today = new Date().toISOString().split('T')[0];
+                inStocks.push({
+                    date: today,
+                    name: item.name,
+                    unit: item.unit,
+                    qty: parseInt(item.qty)
+                });
+                outStocks.splice(index, 1);
+                saveData();
+                renderReleasedStocks();
+                updateDashboard();
+                alert("Matagumpay na naibalik ang stock sa iyong imbentaryo!");
+            }
+        }
+
+        function saveReleasedStock(e) {
+            e.preventDefault();
+            const name = document.getElementById('outMaterialSelect').value;
+            if(!name) return alert("Pumili ng aytem.");
+            
+            const qty = parseInt(document.getElementById('outQty').value);
+            const employee = document.getElementById('outEmployee').value;
+            const site = document.getElementById('outSite').value;
+            const date = document.getElementById('outDate').value;
+            const unit = document.getElementById('outUnit').value;
+
+            const balances = calculateBalances();
+            const avail = balances[name.toLowerCase().trim()].currentBalance;
+            if(qty > avail) return alert(`Kapos ang stock! Natitira: ${avail} ${unit}.`);
+
+            outStocks.push({ date, name, employee, site, unit, qty });
+            saveData();
+            closeModal('releaseStockModal');
+            document.getElementById('releaseStockForm').reset();
+            renderReleasedStocks();
+        }
+
+        function deleteReleasedStockEntry(index) {
+            if(confirm("Sigurado ka bang nais mong burahin ang release entry na ito?")) {
+                outStocks.splice(index, 1);
+                saveData();
+                renderReleasedStocks();
+                updateDashboard();
+            }
+        }
+
+        function viewSingleRelease(index) {
+            const item = outStocks[index];
+            if(!item) return;
+            const content = `
+                <div class="text-center pb-4 mb-4 border-b-2 border-slate-800 print-header">
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-wide">CONFIANZA CONSTRUCTION DESIGN & BUILD</h1>
+                    <p class="text-sm text-gray-600 font-medium uppercase mt-0.5">Material/Tool Release Voucher Report</p>
+                </div>
+                <table class="w-full text-left border-collapse mt-8">
+                    <thead>
+                        <tr class="bg-slate-100 border-b-2 border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider">
+                            <th class="p-4">Date Released</th>
+                            <th class="p-4">Item Name</th>
+                            <th class="p-4">Employee Name</th>
+                            <th class="p-4">Project Site</th>
+                            <th class="p-4">Unit</th>
+                            <th class="p-4 text-orange-600">Quantity Out</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700 text-sm divide-y divide-gray-200">
+                        <tr>
+                            <td class="p-4 font-mono text-xs">${item.date}</td>
+                            <td class="p-4 font-bold text-slate-800">${item.name}</td>
+                            <td class="p-4 font-medium">${item.employee}</td>
+                            <td class="p-4 text-gray-500">${item.site}</td>
+                            <td class="p-4"><span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs font-semibold">${item.unit}</span></td>
+                            <td class="p-4 text-orange-600 font-bold text-md">${item.qty}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="signature-section grid grid-cols-3 gap-6 text-center text-xs border-t border-dashed">
+                    <div>
+                        <div class="h-14 flex items-end justify-center font-bold underline text-slate-900 text-sm">Office Manager Lester Gorospe</div>
+                        <p class="text-gray-500 font-semibold mt-1">Issued by</p>
+                    </div>
+                    <div>
+                        <div class="h-14 flex items-end justify-center font-bold underline text-slate-900 text-sm">${item.employee}</div>
+                        <p class="text-gray-500 font-semibold mt-1">Received by</p>
+                    </div>
+                    <div>
+                        <div class="h-14 flex items-end justify-center font-bold underline text-slate-900 text-sm">Chief Executive Officer Dan Angelo Hidalgo</div>
+                        <p class="text-gray-500 font-semibold mt-1">Approved by</p>
+                    </div>
+                </div>
+                <div class="mt-12 flex justify-end space-x-2 no-print">
+                    <button onclick="window.print()" class="bg-blue-600 text-white px-5 py-2 rounded-lg text-xs font-bold shadow hover:bg-blue-700 transition">Print Report</button>
+                    <button onclick="closeModal('printSingleModal')" class="bg-slate-800 text-white px-5 py-2 rounded-lg text-xs font-bold shadow hover:bg-slate-900 transition">Close</button>
+                </div>
+            `;
+            document.getElementById('singlePrintContent').innerHTML = content;
+            openModal('printSingleModal');
+        }
+
+        function printSingleRelease(index) {
+            document.body.setAttribute('data-print-mode', 'slip');
+            viewSingleRelease(index);
+            setTimeout(() => { window.print(); }, 250);
+        }
+
+        function isToolItem(itemName) {
+            const cleanItemKey = itemName.toLowerCase().trim();
+            return registeredTools.some(t => {
+                const cleanBrand = String(t.brand || '').replace(/"/g, '').trim();
+                const fullNameWithBrand = (cleanBrand && cleanBrand !== '-') ? `${t.name} (${cleanBrand})`.toLowerCase().trim() : t.name.toLowerCase().trim();
+                return fullNameWithBrand === cleanItemKey || t.name.toLowerCase().trim() === cleanItemKey;
+            });
+        }
+
+        function renderComplianceAlert() {
+            const search = document.getElementById('searchBal').value.toLowerCase();
+            const dateFilter = document.getElementById('filterDate').value;
+            const categoryFilter = document.getElementById('filterCategory').value;
+            const tbody = document.getElementById('compliance-table-body');
+            tbody.innerHTML = '';
+
+            let rawBalances = {};
+
+            if (dateFilter) {
+                inStocks.forEach(item => {
+                    if (item.date === dateFilter) {
+                        const key = item.name.toLowerCase().trim();
+                        if (!rawBalances[key]) rawBalances[key] = { name: item.name, unit: item.unit, inQty: 0, outQty: 0, currentBalance: 0, lastDate: item.date };
+                        rawBalances[key].inQty += parseInt(item.qty);
+                    }
+                });
+                outStocks.forEach(item => {
+                    if (item.date === dateFilter) {
+                        const key = item.name.toLowerCase().trim();
+                        if (!rawBalances[key]) rawBalances[key] = { name: item.name, unit: item.unit, inQty: 0, outQty: 0, currentBalance: 0, lastDate: item.date };
+                        rawBalances[key].outQty += parseInt(item.qty);
+                    }
+                });
+                for (let k in rawBalances) {
+                    rawBalances[k].currentBalance = rawBalances[k].inQty - rawBalances[k].outQty;
+                }
+            } else {
+                rawBalances = calculateBalances();
+            }
+
+            let hasRows = false;
+            let groupMap = {};
+            let standaloneItems = [];
+
+            Object.keys(rawBalances).forEach(key => {
+                const b = rawBalances[key];
+                
+                const isTool = isToolItem(b.name);
+                if (categoryFilter === 'TOOLS' && !isTool) return;
+                if (categoryFilter === 'MATERIALS' && isTool) return;
+
+                if (search && !b.name.toLowerCase().includes(search)) return;
+
+                const baseCategoryMatch = b.name.match(/^([^(]+)/);
+                const baseCategory = baseCategoryMatch ? baseCategoryMatch[1].trim() : b.name.trim();
+
+                const matchingKeys = Object.keys(rawBalances).filter(k => {
+                    const itemIsTool = isToolItem(rawBalances[k].name);
+                    if (categoryFilter === 'TOOLS' && !itemIsTool) return false;
+                    if (categoryFilter === 'MATERIALS' && itemIsTool) return false;
+
+                    const otherMatch = rawBalances[k].name.match(/^([^(]+)/);
+                    return (otherMatch ? otherMatch[1].trim().toLowerCase() : k) === baseCategory.toLowerCase();
+                });
+
+                if (matchingKeys.length > 1) {
+                    if (!groupMap[baseCategory.toLowerCase()]) {
+                        groupMap[baseCategory.toLowerCase()] = {
+                            categoryName: baseCategory,
+                            items: []
+                        };
+                    }
+                    groupMap[baseCategory.toLowerCase()].items.push(b);
+                } else {
+                    standaloneItems.push(b);
+                }
+            });
+
+            Object.keys(groupMap).forEach(catKey => {
+                const group = groupMap[catKey];
+                hasRows = true;
+
+                let sumIn = 0, sumOut = 0, sumBal = 0;
+                let latestDate = group.items[0].lastDate;
+                let units = [...new Set(group.items.map(i => i.unit))].join('/');
+
+                group.items.forEach(i => {
+                    sumIn += i.inQty;
+                    sumOut += i.outQty;
+                    sumBal += i.currentBalance;
+                    if (new Date(i.lastDate) > new Date(latestDate)) latestDate = i.lastDate;
+                });
+
+                const displayDate = dateFilter || latestDate;
+
+                let groupStatusBadge = sumBal === 0 
+                    ? `<span class="ml-2 bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded font-bold border border-red-200">No Stock</span>` 
+                    : `<span class="ml-2 bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded font-semibold">Available</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="group-header-row border-t-2 border-slate-300">
+                        <td class="p-3 font-mono text-xs font-bold text-slate-800">${displayDate}</td>
+                        <td class="p-3 font-bold text-slate-900 uppercase">⚡ ${group.categoryName} (COMBINED TOTAL)</td>
+                        <td class="p-3"><span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded text-xs font-bold">${units}</span></td>
+                        <td class="p-3 text-green-700 font-bold">${sumIn}</td>
+                        <td class="p-3 text-orange-700 font-bold">${sumOut}</td>
+                        <td class="p-3 text-blue-800 font-extrabold text-base">${sumBal} ${groupStatusBadge}</td>
+                    </tr>
+                `;
+
+                group.items.sort((a, b) => a.name.localeCompare(b.name)).forEach(sub => {
+                    const subDate = dateFilter || sub.lastDate;
+                    
+                    let subStatusBadge = sub.currentBalance === 0 
+                        ? `<span class="ml-2 bg-red-100 text-red-600 text-[10px] px-1.5 py-0.5 rounded font-bold border border-red-200">No Stock</span>` 
+                        : `<span class="ml-2 bg-green-50 text-green-600 text-[10px] px-1.5 py-0.5 rounded">Available</span>`;
+
+                    tbody.innerHTML += `
+                        <tr class="sub-item-row hover:bg-gray-50">
+                            <td class="p-3 font-mono text-xs text-gray-400">${subDate}</td>
+                            <td class="p-3 text-slate-700">— ${sub.name}</td>
+                            <td class="p-3"><span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded text-xs">${sub.unit}</span></td>
+                            <td class="p-3 text-green-600 font-medium">${sub.inQty}</td>
+                            <td class="p-3 text-orange-600 font-medium">${sub.outQty}</td>
+                            <td class="p-3 text-blue-600 font-semibold">${sub.currentBalance} ${subStatusBadge}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            standaloneItems.sort((a, b) => a.name.localeCompare(b.name)).forEach(b => {
+                hasRows = true;
+                const displayDate = dateFilter || b.lastDate;
+
+                let statusBadge = b.currentBalance === 0 
+                    ? `<span class="ml-2 bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded font-bold border border-red-200">No Stock</span>` 
+                    : `<span class="ml-2 bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded font-semibold">Available</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-4 font-mono text-xs text-gray-500">${displayDate}</td>
+                        <td class="p-4 font-bold text-slate-800">${b.name}</td>
+                        <td class="p-4"><span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs font-semibold">${b.unit}</span></td>
+                        <td class="p-4 text-green-600 font-semibold">${b.inQty}</td>
+                        <td class="p-4 text-orange-600 font-semibold">${b.outQty}</td>
+                        <td class="p-4 text-blue-700 font-bold text-md">${b.currentBalance} ${statusBadge}</td>
+                    </tr>
+                `;
+            });
+
+            if(!hasRows) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-400 italic font-medium">No transaction data found for this selection.</td></tr>`;
+            }
+        }
+
+        function clearDateFilter() {
+            document.getElementById('filterDate').value = '';
+            renderComplianceAlert();
+        }
+
+        function printReport() {
+            document.body.setAttribute('data-print-mode', 'table');
+            const dateVal = document.getElementById('filterDate').value;
+            const categoryVal = document.getElementById('filterCategory').value;
+
+            let reportCategoryTitle = "INVENTORY STOCK MONITORING REPORT";
+            if (categoryVal === 'TOOLS') reportCategoryTitle = "TOOLS INVENTORY BALANCE REPORT";
+            if (categoryVal === 'MATERIALS') reportCategoryTitle = "MATERIALS INVENTORY BALANCE REPORT";
+
+            document.getElementById('printReportSubHeader').innerText = reportCategoryTitle;
+            document.getElementById('printReportDateStamp').innerText = dateVal 
+                ? `Filtered Scope Date: ${dateVal}` 
+                : `Comprehensive Real-Time Inventory Balance Stock Report`;
+
+            setTimeout(() => { window.print(); }, 250);
+        }
+    </script>
+</body>
+</html>
